@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ג׳וחא — כוח אדם</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <?!= include('style') ?>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="app-title">ג׳וחא</div>
+    <div class="subtitle">כוח אדם · פלוגת שינוע</div>
+  </div>
+
+  <!-- Login Card -->
+  <div class="card" id="loginCard">
+    <h2>התחברות</h2>
+
+    <select id="user">
+      <option value="">טוען משתמשים...</option>
+    </select>
+
+    <input id="pass" type="text" placeholder="סיסמה" autocomplete="off">
+
+    <button class="btn btn-primary" id="loginBtn" onclick="login()">התחבר</button>
+
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <span>טוען נתונים...</span>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="mainContent" style="display:none;">
+
+    <div class="card">
+      <button class="btn btn-secondary"
+        onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSdKIdjzpwFo69Uz7OyXyr9554MHaVnQycj2Nso5Wz8MIop4sQ/viewform','_blank')">
+        ✏️ שליחת בקשת יציאה
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>בקשות יציאה</h2>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--green-text);"></div>
+          <span>זמן בבית</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--blue-text);"></div>
+          <span>בבסיס</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--yellow-text);"></div>
+          <span>בקשה בדיון</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div id="tableContainer"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Memorial -->
+  <div class="memorial">
+    <img src="https://izkorimagescdn.azureedge.net/fallenimages/518291.jpg"
+         alt="יוחאי (ג'וחא) קלנגל" loading="lazy">
+    <h1>לזכר</h1>
+    <h1>רס״ן יוחאי ג׳וחא קלנגל</h1>
+    <p>נפל ביום ח' בשבט תשע"ה</p>
+  </div>
+
+</div>
+
+<?!= include('script') ?>
+</body>
+</html>

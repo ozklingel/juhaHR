@@ -1,0 +1,40 @@
+// ═══════════════════════════════════════
+//  auth.gs — אימות משתמשים
+// ═══════════════════════════════════════
+
+const SHEET_NAME = 'מרץ אפריל'; // שנה כאן את שם הגיליון בקלות
+
+/**
+ * מקבל שם משתמש וסיסמה, מחזיר את הנתונים אם ההתחברות הצליחה
+ */
+function login(username, password) {
+  const sheet = _getSheet(SHEET_NAME);
+  const table = sheet.getDataRange().getDisplayValues();
+
+  const header = table[0];
+  const row2   = table[1];
+  const rows   = table.slice(1);
+
+  const inputUser = (username || '').trim();
+  const inputPass = (password  || '').trim();
+
+  const matchedRow = rows.find(row =>
+    (row[0] || '').trim() === inputUser &&
+    (row[1] || '').trim() === inputPass
+  );
+
+  return {
+    success:    !!matchedRow,
+    header:     header,
+    row2:       row2,
+    matchedRow: matchedRow || []
+  };
+}
+
+// ── פונקציות פנימיות (private) ──
+
+function _getSheet(name) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sheet) throw new Error(`גיליון "${name}" לא נמצא`);
+  return sheet;
+}
