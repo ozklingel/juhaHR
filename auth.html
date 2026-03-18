@@ -1,18 +1,22 @@
 // ═══════════════════════════════════════
-//  auth.gs — אימות משתמשים
+//  auth.gs — אימות משתמשים + הרשאות
 // ═══════════════════════════════════════
 
-const SHEET_NAME = 'מרץ אפריל'; // שנה כאן את שם הגיליון בקלות
+const ROLES_SHEET  = 'ימים בבסיס';
+const REPORT_SHEET = 'דוח 1';
 
-/**
- * מקבל שם משתמש וסיסמה, מחזיר את הנתונים אם ההתחברות הצליחה
- */
-function login(username, password) {
-  const sheet = _getSheet(SHEET_NAME);
-  const table = sheet.getDataRange().getDisplayValues();
+function login(username, password, groupName) {
+  const spreadsheetId = GROUPS[groupName];
+  if (!spreadsheetId) throw new Error('קבוצה לא נמצאה: ' + groupName);
 
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+
+  // ── גיליון נתונים ──
+  const dataSheet = ss.getSheetByName(SHEET_NAME);
+  if (!dataSheet) throw new Error('גיליון "' + SHEET_NAME + '" לא נמצא');
+
+  const table  = dataSheet.getDataRange().getDisplayValues();
   const header = table[0];
-  const row2   = table[1];
   const rows   = table.slice(1);
 
   const inputUser = (username || '').trim();
@@ -23,18 +27,64 @@ function login(username, password) {
     (row[1] || '').trim() === inputPass
   );
 
+  if (!matchedRow) return { success: false };
+
+  // ── בדיקת הרשאת מפקד ──
+  const rolesSheet  = ss.getSheetByName(ROLES_SHEET);
+  if (!rolesSheet) throw new Error('גיליון "' + ROLES_SHEET + '" לא נמצא');
+
+  const rolesData   = rolesSheet.getDataRange().getDisplayValues();
+  const userRoleRow = rolesData.find(row => (row[0] || '').trim() === inputUser);
+  const isCommander = userRoleRow ? (userRoleRow[2] || '').trim() === 'מ' : false;
+
+  // ── דוח 1 — רק למפקד ──
+  let reportData = null;
+  if (isCommander) {
+    reportData = _getTodayReport(ss);
+  }
+
   return {
-    success:    !!matchedRow,
-    header:     header,
-    row2:       row2,
-    matchedRow: matchedRow || []
+    success:       true,
+    isCommander:   isCommander,
+    header:        header,
+    myRow:         matchedRow,
+    commanderRows: isCommander ? rows.slice(0, 5) : [],
+    reportData:    reportData   // { colHeader, values } או null
   };
 }
 
-// ── פונקציות פנימיות (private) ──
+// ── שולף את העמודה עם תאריך היום מגיליון דוח 1 ──
+function _getTodayReport(ss) {
+  const sheet = ss.getSheetByName(REPORT_SHEET);
+  if (!sheet) return null;
 
-function _getSheet(name) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
-  if (!sheet) throw new Error(`גיליון "${name}" לא נמצא`);
-  return sheet;
+  const allData = sheet.getDataRange().getDisplayValues();
+  if (allData.length === 0) return null;
+
+  const headerRow = allData[0];
+  const todayLabel = _formatTodayHebrew(); // "17-מרץ"
+
+  // חיפוש העמודה עם תאריך היום
+  const colIndex = headerRow.findIndex(cell => cell.trim() === todayLabel);
+  if (colIndex === -1) return null;
+
+  // שליפת ערכי העמודה מתחת לכותרת עד תא ריק
+  const values = [];
+  for (let i = 1; i < allData.length; i++) {
+    const cell = (allData[i][colIndex] || '').trim();
+    if (cell === '') break;
+    values.push(cell);
+  }
+
+  return {
+    colHeader: todayLabel,
+    values:    values
+  };
+}
+
+// ── פורמט תאריך כמו בגיליון: "17-מרץ" ──
+function _formatTodayHebrew() {
+  const MONTHS = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+  const d = new Date();
+  return d.getDate() + '-' + MONTHS[d.getMonth()];
 }

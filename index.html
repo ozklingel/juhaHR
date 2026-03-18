@@ -17,29 +17,49 @@
     <div class="subtitle">כוח אדם · פלוגת שינוע</div>
   </div>
 
-  <!-- Login Card -->
-  <div class="card" id="loginCard">
-    <h2>התחברות</h2>
-
-    <select id="user">
-      <option value="">טוען משתמשים...</option>
+  <!-- מסך 1: בחירת קבוצה -->
+  <div class="card" id="groupCard">
+    <h2>בחר קבוצה</h2>
+    <select id="group">
+      <option value="">טוען קבוצות...</option>
     </select>
+    <button class="btn btn-primary" onclick="selectGroup()">המשך ←</button>
+    <div class="error-msg" id="groupErrorMsg"></div>
+  </div>
 
+  <!-- מסך 2: התחברות -->
+  <div class="card" id="loginCard" style="display:none;">
+    <h2>התחברות</h2>
+    <div style="position:relative;">
+      <input id="userSearch" type="text" placeholder="חפש שם משתמש..." autocomplete="off"
+             oninput="filterUsers()" onfocus="showDropdown()" dir="rtl">
+      <div id="userDropdown" style="
+        display:none;
+        position:absolute;
+        top:100%; right:0; left:0;
+        background:#1a1035;
+        border:1px solid rgba(255,255,255,0.15);
+        border-radius:10px;
+        max-height:220px;
+        overflow-y:auto;
+        z-index:100;
+        box-shadow:0 8px 24px rgba(0,0,0,0.5);
+      "></div>
+    </div>
+    <input type="hidden" id="user">
     <input id="pass" type="text" placeholder="סיסמה" autocomplete="off">
-
     <button class="btn btn-primary" id="loginBtn" onclick="login()">התחבר</button>
-
     <div class="loader" id="loader">
       <div class="spinner"></div>
       <span>טוען נתונים...</span>
     </div>
-
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
-  <!-- Main Content -->
+  <!-- מסך 3: תוכן ראשי -->
   <div id="mainContent" style="display:none;">
 
+    <!-- כפתור בקשת יציאה -->
     <div class="card">
       <button class="btn btn-secondary"
         onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSdKIdjzpwFo69Uz7OyXyr9554MHaVnQycj2Nso5Wz8MIop4sQ/viewform','_blank')">
@@ -47,9 +67,9 @@
       </button>
     </div>
 
+    <!-- הצגת השורה האישית (כולם רואים) -->
     <div class="card">
-      <h2>בקשות יציאה</h2>
-
+      <h2>הסטטוס שלי</h2>
       <div class="legend">
         <div class="legend-item">
           <div class="legend-dot" style="background:var(--green-text);"></div>
@@ -64,13 +84,28 @@
           <span>בקשה בדיון</span>
         </div>
       </div>
-
       <div class="table-wrapper">
-        <div id="tableContainer"></div>
+        <div id="myTableContainer"></div>
+      </div>
+    </div>
+
+    <!-- הצגת 5 שורות (מפקדים בלבד) -->
+    <div class="card" id="commanderCard" style="display:none;">
+      <h2>👁 תצוגת מפקד</h2>
+      <div class="table-wrapper">
+        <div id="commanderTableContainer"></div>
       </div>
     </div>
 
   </div>
+
+    <!-- דוח 1 — מפקדים בלבד -->
+    <div class="card" id="reportCard" style="display:none;">
+      <h2>📋 דוח יומי — <span id="reportDate"></span></h2>
+      <div class="table-wrapper">
+        <div id="reportContainer"></div>
+      </div>
+    </div>
 
   <!-- Memorial -->
   <div class="memorial">
@@ -86,3 +121,4 @@
 <?!= include('script') ?>
 </body>
 </html>
+<!-- קומפוננטה זו תוסף ע"י script לפני memorial -->
