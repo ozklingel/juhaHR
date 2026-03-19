@@ -2,7 +2,7 @@
 //  auth.gs — אימות משתמשים + הרשאות
 // ═══════════════════════════════════════
 
-const ROLES_SHEET  = 'ימים בבסיס';
+const ROLES_SHEET  = 'פרטים אישיים';
 const REPORT_SHEET = 'דוח 1';
 
 function login(username, password, groupName) {
@@ -46,6 +46,7 @@ function login(username, password, groupName) {
   return {
     success:       true,
     isCommander:   isCommander,
+    formLink:      FORM_LINKS[groupName] || '',
     header:        header,
     myRow:         matchedRow,
     commanderRows: isCommander ? rows.slice(0, 5) : [],
@@ -53,7 +54,7 @@ function login(username, password, groupName) {
   };
 }
 
-// ── שולף את העמודה עם תאריך היום מגיליון דוח 1 ──
+// ── שולף את עמודות היום ומחר מגיליון דוח 1 + שמות מסבב נוכחי ──
 function _getTodayReport(ss) {
   const sheet = ss.getSheetByName(REPORT_SHEET);
   if (!sheet) return null;
@@ -61,30 +62,67 @@ function _getTodayReport(ss) {
   const allData = sheet.getDataRange().getDisplayValues();
   if (allData.length === 0) return null;
 
-  const headerRow = allData[0];
-  const todayLabel = _formatTodayHebrew(); // "17-מרץ"
+  const headerRow     = allData[0];
+  const todayLabel    = _formatDateHebrew(0);
+  const tomorrowLabel = _formatDateHebrew(1);
 
-  // חיפוש העמודה עם תאריך היום
-  const colIndex = headerRow.findIndex(cell => cell.trim() === todayLabel);
-  if (colIndex === -1) return null;
+  const todayCol    = headerRow.findIndex(cell => cell.trim() === todayLabel);
+  const tomorrowCol = headerRow.findIndex(cell => cell.trim() === tomorrowLabel);
 
-  // שליפת ערכי העמודה מתחת לכותרת עד תא ריק
-  const values = [];
+  if (todayCol === -1) return null;
+
+  // שליפת ערכי דוח 1 עד תא ריק
+  const todayValues    = [];
+  const tomorrowValues = [];
+
   for (let i = 1; i < allData.length; i++) {
-    const cell = (allData[i][colIndex] || '').trim();
-    if (cell === '') break;
-    values.push(cell);
+    const todayCell = (allData[i][todayCol] || '').trim();
+    if (todayCell === '') continue;
+    todayValues.push(todayCell);
+    tomorrowValues.push(tomorrowCol !== -1 ? (allData[i][tomorrowCol] || '').trim() : '');
   }
 
+  // שמות מסבב נוכחי — ערך שונה מ-0 או 1
+  const todaySpecial    = _getSababNames(ss, todayLabel);
+  const tomorrowSpecial = _getSababNames(ss, tomorrowLabel);
+
   return {
-    colHeader: todayLabel,
-    values:    values
+    todayLabel:       todayLabel,
+    tomorrowLabel:    tomorrowLabel,
+    todayValues:      todayValues,
+    tomorrowValues:   tomorrowValues,
+    todaySpecial:     todaySpecial,
+    tomorrowSpecial:  tomorrowSpecial
   };
 }
 
-// ── פורמט תאריך כמו בגיליון: "17-מרץ" ──
-function _formatTodayHebrew() {
+// ── שולף שמות מגיליון סבב נוכחי שהערך שלהם שונה מ-0 ו-1 ──
+function _getSababNames(ss, dateLabel) {
+  const sheet = ss.getSheetByName('סבב נוכחי');
+  if (!sheet) return [];
+
+  const data      = sheet.getDataRange().getDisplayValues();
+  const headerRow = data[0];
+
+  const colIndex = headerRow.findIndex(cell => cell.trim() === dateLabel);
+  if (colIndex === -1) return [];
+
+  const names = [];
+  for (let i = 5; i < data.length; i++) { // מדלג על 4 שורות ראשונות (i=1,2,3,4)
+    const name = (data[i][0] || '').trim();
+    const val  = (data[i][colIndex] || '').trim();
+    if (name === '') continue; // אל תעצור — יכול להיות שורות ריקות באמצע
+    if (val !== '0' && val !== '1' && val !== '') {
+      names.push(name + ' — ' + val);
+    }
+  }
+  return names;
+}
+
+// ── פורמט תאריך כמו בגיליון: "17-מרץ", offset=0 היום, offset=1 מחר ──
+function _formatDateHebrew(offset) {
   const MONTHS = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
   const d = new Date();
+  d.setDate(d.getDate() + offset);
   return d.getDate() + '-' + MONTHS[d.getMonth()];
 }

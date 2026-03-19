@@ -61,8 +61,7 @@
 
     <!-- כפתור בקשת יציאה -->
     <div class="card">
-      <button class="btn btn-secondary"
-        onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSdKIdjzpwFo69Uz7OyXyr9554MHaVnQycj2Nso5Wz8MIop4sQ/viewform','_blank')">
+      <button class="btn btn-secondary" id="formBtn">
         ✏️ שליחת בקשת יציאה
       </button>
     </div>
@@ -101,7 +100,7 @@
 
     <!-- דוח 1 — מפקדים בלבד -->
     <div class="card" id="reportCard" style="display:none;">
-      <h2>📋 דוח יומי — <span id="reportDate"></span></h2>
+      <h2>📋 דוח יומי — <span id="reportDate"></span> ומחר</h2>
       <div class="table-wrapper">
         <div id="reportContainer"></div>
       </div>
