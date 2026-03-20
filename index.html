@@ -44,44 +44,50 @@
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
-  <!-- מסך 3: תוכן ראשי -->
+  <!-- מסך 3: דף ראשי -->
   <div id="mainContent" style="display:none;">
-
     <div class="card">
       <button class="btn btn-secondary" id="formBtn">✏️ שליחת בקשת יציאה</button>
     </div>
+    <div id="menuGrid"></div>
+  </div>
 
-    <!-- סטטוס אישי — כולם -->
+  <!-- מסך: הסטטוס שלי -->
+  <div id="pageMyStatus" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
     <div class="card">
       <h2>הסטטוס שלי</h2>
       <div class="legend">
-        <div class="legend-item">
-          <div class="legend-dot" style="background:var(--green-text);"></div><span>זמן בבית</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background:var(--blue-text);"></div><span>בבסיס</span>
-        </div>
-        <div class="legend-item">
-          <div class="legend-dot" style="background:var(--yellow-text);"></div><span>בקשה בדיון</span>
-        </div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-text);"></div><span>זמן בבית</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-text);"></div><span>בבסיס</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--yellow-text);"></div><span>בקשה בדיון</span></div>
       </div>
       <div class="table-wrapper"><div id="myTableContainer"></div></div>
     </div>
+  </div>
 
-    <!-- תצוגת מפקד — מפקדים בלבד -->
-    <div class="card" id="commanderCard" style="display:none;">
+  <!-- מסך: תצוגת מפקד -->
+  <div id="pageCommander" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
       <h2>👁 תצוגת מפקד</h2>
       <div class="table-wrapper"><div id="commanderTableContainer"></div></div>
     </div>
+  </div>
 
-    <!-- דוח יומי — מפקדים בלבד -->
-    <div class="card" id="reportCard" style="display:none;">
+  <!-- מסך: דוח יומי -->
+  <div id="pageReport" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
       <h2>📋 דוח יומי — <span id="reportDate"></span> ומחר</h2>
       <div class="table-wrapper"><div id="reportContainer"></div></div>
     </div>
+  </div>
 
-    <!-- שיבוץ רכבים — מפקדים בלבד -->
-    <div class="card" id="assignCard" style="display:none;">
+  <!-- מסך: שיבוץ רכבים -->
+  <div id="pageAssign" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
       <h2>🚗 שיבוץ רכבים</h2>
       <div id="vehiclesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px;"></div>
       <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">שיבוץ מרשימת דוח 1</p>
@@ -90,6 +96,13 @@
           <option value="">בחר רכב לשיבוץ...</option>
         </select>
       </div>
+      <!-- בחירת תאריך -->
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <button id="dayBtnToday" class="btn btn-primary" onclick="selectDay('today')"
+          style="flex:1;padding:10px;font-size:14px;"></button>
+        <button id="dayBtnTomorrow" class="btn btn-secondary" onclick="selectDay('tomorrow')"
+          style="flex:1;padding:10px;font-size:14px;"></button>
+      </div>
       <div id="poolTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
       <div style="background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:12px;padding:16px;">
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">סיכום להעתקה</p>
@@ -97,11 +110,10 @@
         <button class="btn btn-secondary" id="copyAssignBtn" onclick="copySummary()" style="width:auto;padding:8px 20px;font-size:13px;">העתק</button>
       </div>
     </div>
-
   </div>
 
   <!-- Memorial -->
-  <div class="memorial">
+  <div class="memorial" id="memorial">
     <img src="https://izkorimagescdn.azureedge.net/fallenimages/518291.jpg"
          alt="יוחאי (ג'וחא) קלנגל" loading="lazy">
     <h1>לזכר</h1>

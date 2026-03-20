@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════
 
 const GROUPS = {
-  'פלוגה ב':      '1Izay9yr3uvk3lNIcZMhFlQ8LdDAO-FU6CE-kxoKnJR0',
+  'פלוגה ב':      '1eS7NKcIja312Eg2d0p5i8pIv71CTQFwUDdLMpmP7Ko8',
   'פלוגת לויתן': '1Izay9yr3uvk3lNIcZMhFlQ8LdDAO-FU6CE-kxoKnJR0', // החלף ב-ID האמיתי
 };
 
