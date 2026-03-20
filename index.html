@@ -11,18 +11,15 @@
 <body>
 <div class="container">
 
-  <!-- Header -->
   <div class="header">
     <div class="app-title">ג׳וחא</div>
-    <div class="subtitle">כוח אדם · פלוגת שינוע</div>
+    <div class="subtitle">כוח אדם פלוגתי</div>
   </div>
 
   <!-- מסך 1: בחירת קבוצה -->
   <div class="card" id="groupCard">
     <h2>בחר קבוצה</h2>
-    <select id="group">
-      <option value="">טוען קבוצות...</option>
-    </select>
+    <select id="group"><option value="">טוען קבוצות...</option></select>
     <button class="btn btn-primary" onclick="selectGroup()">המשך ←</button>
     <div class="error-msg" id="groupErrorMsg"></div>
   </div>
@@ -33,18 +30,9 @@
     <div style="position:relative;">
       <input id="userSearch" type="text" placeholder="חפש שם משתמש..." autocomplete="off"
              oninput="filterUsers()" onfocus="showDropdown()" dir="rtl">
-      <div id="userDropdown" style="
-        display:none;
-        position:absolute;
-        top:100%; right:0; left:0;
-        background:#1a1035;
-        border:1px solid rgba(255,255,255,0.15);
-        border-radius:10px;
-        max-height:220px;
-        overflow-y:auto;
-        z-index:100;
-        box-shadow:0 8px 24px rgba(0,0,0,0.5);
-      "></div>
+      <div id="userDropdown" style="display:none;position:absolute;top:100%;right:0;left:0;
+        background:#1a1035;border:1px solid rgba(255,255,255,0.15);border-radius:10px;
+        max-height:220px;overflow-y:auto;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,0.5);"></div>
     </div>
     <input type="hidden" id="user">
     <input id="pass" type="text" placeholder="סיסמה" autocomplete="off">
@@ -59,52 +47,58 @@
   <!-- מסך 3: תוכן ראשי -->
   <div id="mainContent" style="display:none;">
 
-    <!-- כפתור בקשת יציאה -->
     <div class="card">
-      <button class="btn btn-secondary" id="formBtn">
-        ✏️ שליחת בקשת יציאה
-      </button>
+      <button class="btn btn-secondary" id="formBtn">✏️ שליחת בקשת יציאה</button>
     </div>
 
-    <!-- הצגת השורה האישית (כולם רואים) -->
+    <!-- סטטוס אישי — כולם -->
     <div class="card">
       <h2>הסטטוס שלי</h2>
       <div class="legend">
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--green-text);"></div>
-          <span>זמן בבית</span>
+          <div class="legend-dot" style="background:var(--green-text);"></div><span>זמן בבית</span>
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--blue-text);"></div>
-          <span>בבסיס</span>
+          <div class="legend-dot" style="background:var(--blue-text);"></div><span>בבסיס</span>
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--yellow-text);"></div>
-          <span>בקשה בדיון</span>
+          <div class="legend-dot" style="background:var(--yellow-text);"></div><span>בקשה בדיון</span>
         </div>
       </div>
-      <div class="table-wrapper">
-        <div id="myTableContainer"></div>
-      </div>
+      <div class="table-wrapper"><div id="myTableContainer"></div></div>
     </div>
 
-    <!-- הצגת 5 שורות (מפקדים בלבד) -->
+    <!-- תצוגת מפקד — מפקדים בלבד -->
     <div class="card" id="commanderCard" style="display:none;">
       <h2>👁 תצוגת מפקד</h2>
-      <div class="table-wrapper">
-        <div id="commanderTableContainer"></div>
+      <div class="table-wrapper"><div id="commanderTableContainer"></div></div>
+    </div>
+
+    <!-- דוח יומי — מפקדים בלבד -->
+    <div class="card" id="reportCard" style="display:none;">
+      <h2>📋 דוח יומי — <span id="reportDate"></span> ומחר</h2>
+      <div class="table-wrapper"><div id="reportContainer"></div></div>
+    </div>
+
+    <!-- שיבוץ רכבים — מפקדים בלבד -->
+    <div class="card" id="assignCard" style="display:none;">
+      <h2>🚗 שיבוץ רכבים</h2>
+      <div id="vehiclesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px;"></div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">שיבוץ מרשימת דוח 1</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <select id="assignVehicleSelect" style="flex:1;">
+          <option value="">בחר רכב לשיבוץ...</option>
+        </select>
+      </div>
+      <div id="poolTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:12px;padding:16px;">
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">סיכום להעתקה</p>
+        <pre id="assignSummary" style="font-family:monospace;font-size:13px;color:var(--text);white-space:pre-wrap;margin:0 0 12px;"></pre>
+        <button class="btn btn-secondary" id="copyAssignBtn" onclick="copySummary()" style="width:auto;padding:8px 20px;font-size:13px;">העתק</button>
       </div>
     </div>
 
   </div>
-
-    <!-- דוח 1 — מפקדים בלבד -->
-    <div class="card" id="reportCard" style="display:none;">
-      <h2>📋 דוח יומי — <span id="reportDate"></span> ומחר</h2>
-      <div class="table-wrapper">
-        <div id="reportContainer"></div>
-      </div>
-    </div>
 
   <!-- Memorial -->
   <div class="memorial">
@@ -120,4 +114,3 @@
 <?!= include('script') ?>
 </body>
 </html>
-<!-- קומפוננטה זו תוסף ע"י script לפני memorial -->

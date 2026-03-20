@@ -71,11 +71,11 @@ function _getTodayReport(ss) {
 
   if (todayCol === -1) return null;
 
-  // שליפת ערכי דוח 1 עד תא ריק
+  // שליפת ערכי דוח 1 עד תא ריק — מדלג על שורה 1 (יום בשבוע)
   const todayValues    = [];
   const tomorrowValues = [];
 
-  for (let i = 1; i < allData.length; i++) {
+  for (let i = 2; i < allData.length; i++) {
     const todayCell = (allData[i][todayCol] || '').trim();
     if (todayCell === '') continue;
     todayValues.push(todayCell);
