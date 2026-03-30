@@ -47,7 +47,7 @@
   <!-- מסך 3: דף ראשי -->
   <div id="mainContent" style="display:none;">
     <div class="card">
-      <button class="btn btn-secondary" id="formBtn">✏️ שליחת בקשת יציאה</button>
+      <button class="btn btn-secondary" id="formBtn" onclick="showPage('pageRequest')">✏️ שליחת בקשת יציאה</button>
     </div>
     <div id="menuGrid"></div>
   </div>
@@ -58,8 +58,8 @@
     <div class="card">
       <h2>הסטטוס שלי</h2>
       <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--green-text);"></div><span>זמן בבית</span></div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-text);"></div><span>בבסיס</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-text);"></div><span>בבסיס / חוזר לבסיס</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green-text);"></div><span>בבית / יוצא הביתה</span></div>
         <div class="legend-item"><div class="legend-dot" style="background:var(--yellow-text);"></div><span>בקשה בדיון</span></div>
       </div>
       <div class="table-wrapper"><div id="myTableContainer"></div></div>
@@ -89,26 +89,146 @@
     <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
     <div class="card">
       <h2>🚗 שיבוץ רכבים</h2>
-      <div id="vehiclesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px;"></div>
-      <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">שיבוץ מרשימת דוח 1</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <select id="assignVehicleSelect" style="flex:1;">
-          <option value="">בחר רכב לשיבוץ...</option>
-        </select>
+
+      <div id="assignMethodPicker" style="display:flex;gap:12px;margin-bottom:16px;">
+        <button class="btn btn-primary" onclick="showAssignMethod('auto')" style="flex:1;padding:14px;font-size:15px;">⚡ אוטומטי</button>
+        <button class="btn btn-secondary" onclick="showAssignMethod('manual')" style="flex:1;padding:14px;font-size:15px;">✏️ ידני</button>
       </div>
-      <!-- בחירת תאריך -->
-      <div style="display:flex;gap:10px;margin-bottom:12px;">
-        <button id="dayBtnToday" class="btn btn-primary" onclick="selectDay('today')"
-          style="flex:1;padding:10px;font-size:14px;"></button>
-        <button id="dayBtnTomorrow" class="btn btn-secondary" onclick="selectDay('tomorrow')"
-          style="flex:1;padding:10px;font-size:14px;"></button>
+
+      <div id="assignAutoPanel" style="display:none;">
+        <div style="background:rgba(155,109,255,0.1);border:1px solid rgba(155,109,255,0.3);border-radius:12px;padding:14px;margin-bottom:16px;">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+            <label style="font-size:13px;color:var(--text-muted);white-space:nowrap;">מספר רכבים:</label>
+            <input type="number" id="autoVehicleCount" min="1" max="4" value="4"
+              style="width:70px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);
+              background:rgba(255,255,255,0.07);color:var(--text);font-size:14px;text-align:center;">
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button id="autoDayToday" class="btn btn-primary" onclick="setAutoDay('today')" style="flex:1;padding:8px;font-size:13px;"></button>
+            <button id="autoDayTomorrow" class="btn btn-secondary" onclick="setAutoDay('tomorrow')" style="flex:1;padding:8px;font-size:13px;"></button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="autoAssign()" style="flex:1;padding:10px;font-size:14px;">⚡ בצע שיבוץ</button>
+            <button class="btn btn-secondary" onclick="resetAssign()" style="flex:1;padding:10px;font-size:14px;">🔄 איפוס</button>
+          </div>
+          <div class="error-msg" id="autoAssignError" style="margin-top:10px;"></div>
+        </div>
       </div>
-      <div id="poolTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
+
+      <div id="assignManualPanel" style="display:none;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:12px;padding:14px;margin-bottom:16px;">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <select id="assignVehicleSelect" style="flex:1;">
+              <option value="">בחר רכב לשיבוץ...</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;">
+            <button id="dayBtnToday" class="btn btn-primary" onclick="selectDay('today')" style="flex:1;padding:10px;font-size:14px;"></button>
+            <button id="dayBtnTomorrow" class="btn btn-secondary" onclick="selectDay('tomorrow')" style="flex:1;padding:10px;font-size:14px;"></button>
+          </div>
+          <div id="poolTags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div id="vehiclesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px;"></div>
+
       <div style="background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:12px;padding:16px;">
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">סיכום להעתקה</p>
         <pre id="assignSummary" style="font-family:monospace;font-size:13px;color:var(--text);white-space:pre-wrap;margin:0 0 12px;"></pre>
         <button class="btn btn-secondary" id="copyAssignBtn" onclick="copySummary()" style="width:auto;padding:8px 20px;font-size:13px;">העתק</button>
       </div>
+    </div>
+  </div>
+
+  <!-- דף בקשת יציאה -->
+  <div id="pageRequest" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
+      <h2>✏️ הגשת בקשת יציאה</h2>
+
+      <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">תאריך התחלה</label>
+      <input type="date" id="reqStartDate" style="margin-bottom:14px;">
+
+      <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">תאריך סיום</label>
+      <input type="date" id="reqEndDate" style="margin-bottom:14px;">
+
+      <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px;">סיבת הבקשה</label>
+      <input type="text" id="reqReason" placeholder="לדוגמה: חתונה, בר מצוה..." dir="rtl" style="margin-bottom:20px;">
+
+      <button class="btn btn-primary" onclick="submitRequest()">הגש בקשה</button>
+
+      <div class="error-msg" id="reqError" style="margin-top:12px;"></div>
+      <div id="reqSuccess" style="display:none;background:rgba(0,200,100,0.1);border:1px solid rgba(0,200,100,0.3);
+        color:#6effa0;padding:12px 16px;border-radius:10px;font-size:14px;text-align:center;margin-top:12px;">
+        ✅ הבקשה הוגשה בהצלחה!
+      </div>
+    </div>
+  </div>
+
+  <!-- דף צ'אט AI -->
+  <div id="pageChat" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
+      <h2>🤖 שאל על הגיליון</h2>
+      <div id="chatMessages" style="min-height:200px;max-height:400px;overflow-y:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="chatInput" type="text" placeholder="שאל שאלה על הנתונים..." dir="rtl"
+          style="flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage();">
+        <button class="btn btn-primary" onclick="sendChatMessage()"
+          style="width:auto;padding:12px 20px;font-size:14px;white-space:nowrap;">שלח</button>
+      </div>
+      <div class="loader" id="chatLoader" style="margin-top:12px;">
+        <div class="spinner"></div>
+        <span>חושב...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- מסך: טרמפים -->
+  <div id="pageTramping" style="display:none;">
+    <button class="btn btn-secondary back-btn" onclick="showMenu()">→ חזור</button>
+    <div class="card">
+      <h2>🚗 טרמפים</h2>
+
+      <!-- טופס הוספה -->
+      <div style="background:rgba(155,109,255,0.07);border:1px solid rgba(155,109,255,0.2);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;font-weight:600;">הוסף את עצמך לרשימה</p>
+
+        <select id="trampDirection" style="margin-bottom:10px;">
+          <option value="">כיוון נסיעה...</option>
+          <option value="base">🏕️ חוזר לבסיס</option>
+          <option value="home">🏠 יוצא הביתה</option>
+        </select>
+
+        <input type="text" id="trampArea" placeholder="אזור / עיר (לדוגמה: תל אביב, ירושלים...)" dir="rtl" style="margin-bottom:10px;">
+
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">תאריך</label>
+            <input type="text" id="trampDate" placeholder="DD/MM/YYYY" dir="ltr">
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">שעה (אופציונלי)</label>
+            <input type="time" id="trampTime">
+          </div>
+        </div>
+
+        <input type="text" id="trampNote" placeholder="הערה (אופציונלי)..." dir="rtl" style="margin-bottom:12px;">
+
+        <button class="btn btn-primary" id="trampSubmitBtn" onclick="submitTramping()">+ הוסף אותי</button>
+        <div class="error-msg" id="trampError" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- כותרת + רענון -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <p style="font-size:13px;color:var(--text-muted);">נוסעים בסביבה:</p>
+        <button onclick="loadTramping()" style="background:none;border:1px solid rgba(255,255,255,0.15);color:var(--text-muted);border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:Heebo,sans-serif;">🔄 רענן</button>
+      </div>
+
+      <!-- לוח הטרמפים -->
+      <div class="loader" id="trampLoader"><div class="spinner"></div><span>טוען...</span></div>
+      <div id="trampList"></div>
+
     </div>
   </div>
 
