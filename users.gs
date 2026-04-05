@@ -1,51 +1,31 @@
-function getUsers() {
-  return [
-    "אבי כהן",
-    "אבי שוקרון",
-    "נועם הורביץ",
-    "אביאל לסרי",
-    "אביעוז יצחק",
-    "אורי בן חמו",
-    "אורי לוי",
-    "איאיד חלבי",
-    "אייל חנן",
-    "אלעד שושן",
-    "בן",
-    "אמיתי קהלני",
-    "גל רותם",
-    "גלעד חן",
-    "גרשון בר יעקב",
-    "דניאל מינץ",
-    "הראל אטיאס",
-    "זיו זוהר",
-    "יגאל דילמוני",
-    "יהודה שוורצברג",
-    "יהודה שושנקר",
-    "יואב גולדשמיט",
-    "יונתן הילר",
-    "יוסף אברהמי",
-    "יעקב בטיטו",
-    "יקיר תרם",
-    "ישראל כהן",
-    "ליאור איצקוביץ",
-    "ליהי צוק",
-    "מורן רגב",
-        "מיכאל מזנגיה",
+function getUsers(groupName) {
+  const spreadsheetId = GROUPS[groupName];
+  if (!spreadsheetId) throw new Error('קבוצה לא נמצאה');
 
-    "עדיאל דיקשטין",
-    "עוז קלינגל",
-    "עומר בבי",
-    "עידו תוינה",
-    "עמית רייבי",
-    "צבי פלדהיים",
-    "צורי אבירם",
-    "רועי מליאנקר",
-    "רז קוסטינר",
-    "שהם שקאר",
-    "שלמה רדאי",
-    "שריה הרוש",
-    "פבל",
-    "הלל עמר",
-    "מאור לוי"
-  ].sort(); // ממיין אוטומטית לפי א"ב
+  const ss    = SpreadsheetApp.openById(spreadsheetId);
+  const sheet = ss.getSheetByName("סבב נוכחי");
+  if (!sheet) throw new Error('גיליון סבב נוכחי לא נמצא');
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow === 0) return [];
+
+  const data = sheet.getRange(1, 1, lastRow, 1).getDisplayValues();
+
+  // מצא את תחילת השמות (שורה שמכילה טקסט בעברית ולא תאריך/מספר)
+  const users = data
+    .map(row => (row[0] || '').toString().trim())
+    .filter(val => {
+      if (!val) return false;
+
+      // מסנן תאריכים
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(val)) return false;
+
+      // מסנן כותרות/מערכת
+      if (val.includes('סהכ') || val.includes('מספר') || val.includes('בקשה')) return false;
+
+      // משאיר רק טקסט (שמות)
+      return /[א-ת]/.test(val);
+    });
+
+  return users.sort();
 }
