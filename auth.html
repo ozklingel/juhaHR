@@ -46,7 +46,7 @@ function login(username, password, groupName) {
   return {
     success:       true,
     isCommander:   isCommander,
-    formLink:      FORM_LINKS[groupName] || '',
+    formLink:      '',
     header:        header,
     myRow:         matchedRow,
     commanderRows: isCommander ? rows.slice(0, 5) : [],
