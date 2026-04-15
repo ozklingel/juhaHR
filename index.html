@@ -11,10 +11,14 @@
 <body>
 <div class="container">
 
-  <div class="header">
-    <div class="app-title">ג׳וחא</div>
-    <div class="subtitle">כוח אדם פלוגתי</div>
-  </div>
+ <div class="header" style="display:flex;justify-content:space-between;align-items:center;">
+  
+  <div class="app-title">ג׳וחא</div>
+
+
+  <div class="subtitle">כוח אדם פלוגתי</div>
+
+</div>
 
   <!-- מסך 1: בחירת קבוצה -->
   <div class="card" id="groupCard">
@@ -43,14 +47,20 @@
     </div>
     <div class="error-msg" id="errorMsg"></div>
   </div>
-
-  <!-- מסך 3: דף ראשי -->
-  <div id="mainContent" style="display:none;">
-    <div class="card">
-      <button class="btn btn-secondary" id="formBtn" onclick="showPage('pageRequest')">✏️ שליחת בקשת יציאה</button>
-    </div>
-    <div id="menuGrid"></div>
+<div id="mainContent" style="display:none;">
+  
+  <div style="margin-bottom:10px;font-size:16px;color:var(--text);font-weight:600;">
+    <span id="helloUser">משתמש</span> 👋
   </div>
+
+  <div class="card">
+    <button class="btn btn-secondary" id="formBtn" onclick="showPage('pageRequest')">
+      ✏️ שליחת בקשת יציאה
+    </button>
+  </div>
+
+  <div id="menuGrid"></div>
+</div>
 
   <!-- מסך: הסטטוס שלי -->
   <div id="pageMyStatus" style="display:none;">
