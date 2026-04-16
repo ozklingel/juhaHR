@@ -32,3 +32,24 @@ function getSheetDataForChat(groupName) {
 function getChatSystemPrompt() {
   return getSystemPrompt();
 }
+
+function callClaude(fullPrompt, chatHistory) {
+  const key = PropertiesService.getScriptProperties().getProperty("anthropy_key");
+
+  const response = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", {
+    method: "post",
+    contentType: "application/json",
+    headers: {
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01"
+    },
+    payload: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: fullPrompt,
+      messages: chatHistory
+    })
+  });
+
+  return JSON.parse(response.getContentText());
+}
