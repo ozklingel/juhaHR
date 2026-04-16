@@ -36,7 +36,7 @@ function login(username, password, groupName) {
   const rolesData   = rolesSheet.getDataRange().getDisplayValues();
   const userRoleRow = rolesData.find(row => (row[0] || '').trim() === inputUser);
   const isCommander = userRoleRow ? (userRoleRow[2] || '').trim() === 'מ' : false;
-
+  const driversData = getDrivers(ss);
   // ── דוח 1 — רק למפקד ──
   let reportData = null;
   if (isCommander) {
@@ -50,10 +50,33 @@ function login(username, password, groupName) {
     header:        header,
     myRow:         matchedRow,
     commanderRows: isCommander ? rows.slice(0, 5) : [],
-    reportData:    reportData
+    reportData:    reportData,
+    drivers: driversData   // 🔥 זה מה שחסר לך
+
   };
 }
+function getDrivers(ss) {
+  const sheet = ss.getSheetByName('פרטים אישיים');
+  const data = sheet.getDataRange().getDisplayValues();
 
+  const drivers = [];
+  const commanders = [];
+
+  data.forEach(row => {
+    const name = (row[0] || '').trim();
+    const role = (row[2] || '').trim();
+
+    if (role.includes('מ')||role.includes('כ')) {
+      drivers.push(name);
+    }
+
+    if (role === 'מ') {
+      commanders.push(name);
+    }
+  });
+
+  return { drivers, commanders };
+}
 // ── שולף את עמודות היום ומחר מגיליון דוח 1 ──
 function _getTodayReport(ss) {
   const sheet = ss.getSheetByName(REPORT_SHEET);
