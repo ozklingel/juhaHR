@@ -144,7 +144,7 @@ function _getSababNames(ss, dateLabel) {
   if (colIndex === -1) return [];
 
   const names = [];
-  for (let i = 5; i < data.length; i++) {
+  for (let i = 7; i < data.length; i++) {
     const name = (data[i][0] || '').trim();
     const val  = (data[i][colIndex] || '').trim();
     if (name === '') continue;
